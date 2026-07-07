@@ -2,6 +2,8 @@
 
 A CLI tool that displays system information (neofetch-style) and suggests a random DJ set from the [DJ Edertech](https://www.youtube.com/@DJEDERETECH) YouTube channel.
 
+![sysinfo in action](./screenshot.png)
+
 ## Features
 
 - **System Info**: OS, kernel, uptime, CPU, RAM, Docker containers, installed packages
