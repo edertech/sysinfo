@@ -27,6 +27,7 @@ def render_system(info):
     table.add_row("🖥", "OS:", info.os)
     table.add_row("🐧", "Kernel:", info.kernel)
     table.add_row("⏱", "Uptime:", info.uptime)
+    table.add_row("🐚", "Shell:", info.shell)
 
     cpu_label = f"{info.cpu} ({info.cpu_cores})" if info.cpu_cores else info.cpu
     table.add_row("🧠", "CPU:", cpu_label)

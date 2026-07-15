@@ -6,7 +6,7 @@ A CLI tool that displays system information (neofetch-style) and suggests a rand
 
 ## Features
 
-- **System Info**: OS, kernel, uptime, CPU, RAM, Docker containers, installed packages
+- **System Info**: OS, kernel, uptime, active shell and version, CPU, RAM, Docker containers, installed packages
 - **DJ Set Suggester**: Fetches the latest mixes from YouTube, filters out Shorts, and picks one at random
 - **Flags**: Show system info only (`--system-only`) or DJ set only (`--set-only`)
 
@@ -48,6 +48,7 @@ sysinfo --set-only
 - OS is read from `/etc/os-release`
 - Kernel via `uname -r`
 - Uptime from `/proc/uptime`
+- Shell and version from the process that launched `sysinfo` (with `$SHELL` as a fallback)
 - CPU model and core count from `/proc/cpuinfo`
 - RAM from `psutil`
 - Docker containers via `docker ps -q`
@@ -64,4 +65,3 @@ sysinfo --set-only
 MIT
 
 ---
-

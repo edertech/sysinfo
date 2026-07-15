@@ -1,5 +1,7 @@
-import subprocess
+import os
+import re
 import shutil
+import subprocess
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Optional
@@ -12,6 +14,7 @@ class SystemInfo:
     os: str = "Unknown"
     kernel: str = "Unknown"
     uptime: str = "Unknown"
+    shell: str = "Unknown"
     cpu: str = "Unknown"
     cpu_cores: int = 0
     ram_used: int = 0
@@ -55,6 +58,47 @@ def get_uptime() -> str:
     if not parts:
         return "less than a minute"
     return ", ".join(parts)
+
+
+SHELL_NAMES = {"bash", "dash", "fish", "ksh", "sh", "tcsh", "zsh"}
+
+
+def get_shell() -> str:
+    """Return the shell that launched sysinfo, including its version when available."""
+    shell_name = None
+    try:
+        for parent in psutil.Process().parents():
+            name = parent.name()
+            if name in SHELL_NAMES:
+                shell_name = name
+                break
+    except (psutil.AccessDenied, psutil.NoSuchProcess):
+        pass
+
+    if shell_name is None:
+        shell_path = os.environ.get("SHELL")
+        if shell_path:
+            shell_name = Path(shell_path).name
+
+    if not shell_name:
+        return "Unknown"
+
+    executable = shutil.which(shell_name)
+    if not executable:
+        return shell_name
+
+    try:
+        result = subprocess.run(
+            [executable, "--version"],
+            capture_output=True,
+            text=True,
+            timeout=2,
+        )
+    except (FileNotFoundError, subprocess.TimeoutExpired, OSError):
+        return shell_name
+
+    version = re.search(r"\d+(?:\.\d+)+", result.stdout + result.stderr)
+    return f"{shell_name} {version.group()}" if version else shell_name
 
 
 def get_cpu() -> tuple[str, int]:
@@ -126,6 +170,7 @@ def collect_info() -> SystemInfo:
         os=get_os(),
         kernel=get_kernel(),
         uptime=get_uptime(),
+        shell=get_shell(),
         cpu=model,
         cpu_cores=cores,
         ram_used=ram_used,
